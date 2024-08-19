@@ -6,6 +6,7 @@
 * `( that )` = 1 or more that(s)
 * `{ that }` = 0 or more that(s)
 * `[ that ]` = 0 or 1 that(s)
+* `< this | that >, the_other` = (this or that) then the\_other, as opposed to this or (that then the\_other)
 * `this <- that` = this is made up of (can be rewritten as) that
 * `Terminal` (pascal case, should be a TokenType)
 * `non_terminal` (snake case)
@@ -45,19 +46,31 @@
 
             2. `type_definition_line <- enum_definition_line`
 
-        2. `variable_declaration_line <- ( Variables | Constants ), variable_declaration_line_segment, EndOfLine`
+        2. `variable_declaration_line <- mutable_variable_declaration_line | constant_variable_declaration_line`
 
-        3. `scope_directive_line <- 
+        3. `mutable_variable_declaration_line <- Variables, mutable_variable_declaration_line_segment, EndOfLine`
+
+        4. `constant_variable_declaration_line <- Constants, ???, EndOfLine`
+
+        5. `scope_directive_line <- import_line | export_line`
+
+            1. `import_line <- Import, < identifier_segment | < Identifier, identifier_segment_bracket_group > >`
+
+            2. `export_line <- Export, identifier_segment`
 
     2. `scope_declaration_line <- Module, Identifier, EndOfLine`
 
-3. `variable_declaration_line_segment <- ( name_segment ), Colon, type_segment`
+3. `mutable_variable_declaration_line_segment <- identifier_segment, Colon, type_segment`
 
-4. `name_segment <- Identifier, [ Comma ]`
+4. `identifier_segment <- multi_identifier_segment | Identifier`
 
-5. `type_segment <- type_segment_with_range | type_segment_without_range`
+    1. `multi_identifier_segment <- ( identifier_with_comma ), Identifier`
 
-    1. `array_type_segment <- type_segment_with_range`
+5. `identifier_with_comma <- Identifier, Comma`
+
+6. `identifier_segment_bracket_group <- LeftBracket, identifier_segment, RightBracket`
+
+7. `type_segment`
 
 # Examples
 
