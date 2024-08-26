@@ -11,43 +11,38 @@
 * `Terminal` (pascal case, should be a TokenType)
 * `non_terminal` (snake case)
 * `~SomeTerminal` = any terminal except SomeTerminal
-
-# Abstract Rules
-
-1. `construct = line | form`
-2. `form = header_line { sub_header_line } body`
-3. `paren_group = LeftParen group_main RightParen`
-4. `bracket_group = LeftBracket group_main RightBracket`
-5. `unit = terminal | terminal { | terminal }`
-6. `body = Indent ( body_line ) Dedent`
-7. `line = line_main EndOfLine`
+* Non-terminal "first words" in order of increasing granularity:
+  * `construct`
+  * `line`
+  * `segment`
+  * `token`
 
 # Comments
 
-* To understand some of our naming decisions, consider the following example. In C++, a function declaration is a language construct in which you enumerate all the aspects of the function's type. In a function definition, you enumerate all the aspects of the function as a whole, including its type. So if you have a construct for a type itself that enumerates all the aspects of that type as a whole (e.g. a record with the `record` keyword and its name and then the indented block with the names/types of its members), we call it a "type definition" because no more complete construct is needed to enumerate any missing aspects.
-  * Similarly, insofar as such a type construct is also a record, we call it a "record definition" because there is no aspect of its "record-ness" that exceeds its "type-ness".
+* To understand some of our naming decisions vis-a-vis definitions and declarations, consider the following example. In C++, a function _declaration_ is a language construct in which you enumerate all the aspects of the function's type. In a function _definition_, by contrast, you enumerate all the aspects of the function _as a whole_, including its type. So if you have a construct for a _type itself_ that enumerates all the aspects of that type as a whole (e.g. a record with the `record` keyword and its name and then the indented block with the names/types of its members), we call it a "type definition" because no more complete construct is needed to enumerate any missing aspects.
+  * Similarly, insofar as such a construct is also a record, we call it a "record definition" because there is no aspect of its "record-ness" that exceeds its "type-ness".
 
 # Rules
 
-001. `array_keyword_token = Array`
-002. `array_type_segment = array_keyword_token range_segment of_keyword_token type_segment`
-003. `assignment_statement = variable_usage assignment_token expression`
-004. `assignment_token = Assignment`
-005. `body = indent_token ( statement_line ) dedent_token`
-006. `character_literal_token = CharacterLiteral`
-007. `colon_token = Colon`
-008. `comma_token = Comma`
-009. `constant_variable_declaration_line = constants_keyword_token constant_variable_declaration_main end_of_line_token`
-010. `constant_variable_declaration_main = { constant_variable_declaration_segment semicolon_token } constant_variable_declaration_segment`
-011. `constant_variable_declaration_segment = identifier_token equals_token expression`
-012. `constants_keyword_token = Constants`
-013. `dedent_token = Dedent`
-014. `divide_token = Divide`
-015. `dot_token = Dot`
-016. `end_of_line_token = ~LineBreak EndOfLine`
-017. `equals_token = Equals`
-018. `export_keyword_token = Export`
-019. `export_line = export_keyword_token identifier_segment`
+001. `token_array = Array`
+002. `segment_type_array = token_array segment_range token_of segment_type`
+003. `segment_statement_assignment = segment_expression_variable token_assignment segment_expression`
+004. `token_assignment = Assignment`
+005. `construct_body = token_indent ( line ) token_dedent`
+006. `token_characterLiteral = CharacterLiteral`
+007. `token_colon = Colon`
+008. `token_comma = Comma`
+009. `segment_declaration_variable_constant = token_constants { segment_declaration_variable_constant_core token_semicolon } segment_declaration_variable_constant_core`
+009. `segment_declaration_variable_constant_core = token_identifier token_equals segment_expression`
+012. `token_constants = Constants`
+013. `token_dedent = Dedent`
+014. `token_divide = Divide`
+015. `token_dot = Dot`
+016. `segment_endOfLine = ~LineBreak EndOfLine`
+017. `token_equals = Equals`
+018. `token_export = Export`
+019. `segment_directive_export = token_export segment_set_identifier`
+027. `segment_set_identifier = { token_identifier token_comma } token_identifier`
 020. `expression = term { < minus_token | plus_token > term }`
 021. `factor = number_token | true_token | false_token | string_literal_token | character_literal_token | variable_usage`
 022. `false_token = False`
@@ -55,7 +50,7 @@
 024. `from_keyword_token = From`
 025. `function_definition_form = function_definition_header_line { variable_declaration_line } function_definition_body`
 026. `general_file_level_construct = type_definition_construct | variable_declaration_line | scope_directive_line`
-027. `identifier_segment = { identifier_token comma_token } identifier_token`
+027. `identifier_or_type_keyword_segment = { < identifier_token | type_unit > comma_token } < identifier_token | type_unit >`
 028. `identifier_segment_bracket_group = left_bracket_token identifier_segment right_bracket_token`
 029. `identifier_token = Identifier`
 030. `if_statement = if_token left_paren_token expression right_paren_token body`
@@ -75,7 +70,7 @@
 044. `range_segment = from_keyword_token number_token to_keyword_token number_token`
 045. `ranged_type_segment = array_type_segment | simple_ranged_type_segment `
 046. `record_definition_form = record_definition_header_line record_definition_body`
-047. `refers_to_token = RefersTo`
+047. `refers_to_keyword_token = RefersTo`
 048. `right_bracket_token = RightBracket`
 049. `scope_declaration_line = module_keyword_token identifier_token end_of_line_token`
 050. `scope_directive_line = import_line | export_line`
@@ -94,7 +89,9 @@
 063. `type_definition_form = record_definition_form | function_definition_form`
 064. `type_definition_line = enum_definition_line`
 065. `type_segment = ranged_type_segment | simple_type_unit | unknown_type_segment`
-066. `unknown_type_segment = [ refers_to_token ] identifier_token { identifier_segment }`
+052. `type_unit = Integer | String | Real | Character | Boolean`
+052. `type_or_identifier_unit = Integer | String | Real | Character | Boolean`
+066. `unknown_type_segment = [ refers_to_keyword_token ] identifier_token { identifier_or_type_keyword_segment }`
 067. `variable_declaration_line = mutable_variable_declaration_line | constant_variable_declaration_line`
 068. `variable_usage = variable_usage_base { dot_token variable_usage_base }`
 069. `variable_usage_base = identifier_token { left_bracket_token expression right_bracket_token }`
@@ -112,4 +109,6 @@ record Student
 
 OR
 
-`enum color = [red, green, blue]`
+```
+enum color = [red, green, blue]
+```
