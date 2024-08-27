@@ -46,7 +46,8 @@
 027. `segment_set_identifier = { token_identifier token_comma } token_identifier`
 020. `segment_expression = segment_expression_literal | segment_expression_variable | segment_expression_mathOp`
 021. `segment_expression_literal = token_number | token_true | token_false | token_stringLiteral | token_characterLiteral`
-021. `segment_expression_mathOp = token_number | token_true | token_false | token_stringLiteral | token_characterLiteral`
+021. `segment_expression_mathOp = token_leftParen segment_expression_mathOppable token_rightParen`
+021. `segment_expression_mathOppable = token_number | token_stringLiteral | segment_expression_variable`
 068. `segment_expression_variable = segment_expression_variable_base { token_dot segment_expression_variable_base }`
 069. `segment_expression_variable_base = token_identifier { token_leftBracket segment_expression token_rightBracket }`
 022. `token_false = False`
