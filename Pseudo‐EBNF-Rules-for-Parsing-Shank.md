@@ -12,6 +12,7 @@
 * `non_terminal` (snake case)
 * `~SomeTerminal` = any terminal except SomeTerminal
 * Non-terminal "first words" in order of increasing granularity:
+  * `file`
   * `construct`
   * `line`
   * `segment`
@@ -43,13 +44,17 @@
 018. `token_export = Export`
 019. `segment_directive_export = token_export segment_set_identifier`
 027. `segment_set_identifier = { token_identifier token_comma } token_identifier`
-020. `expression = term { < minus_token | plus_token > term }`
-021. `factor = number_token | true_token | false_token | string_literal_token | character_literal_token | variable_usage`
-022. `false_token = False`
-023. `file = top_file_level_construct { general_file_level_construct }`
+020. `segment_expression = segment_expression_literal | segment_expression_variable | segment_expression_mathOp`
+021. `segment_expression_literal = token_number | token_true | token_false | token_stringLiteral | token_characterLiteral`
+021. `segment_expression_mathOp = token_number | token_true | token_false | token_stringLiteral | token_characterLiteral`
+068. `segment_expression_variable = segment_expression_variable_base { token_dot segment_expression_variable_base }`
+069. `segment_expression_variable_base = token_identifier { token_leftBracket segment_expression token_rightBracket }`
+022. `token_false = False`
+023. `file = construct_top { construct_standard }`
+060. `construct_top = construct_standard | line_declaration_scope`
+026. `construct_form_standard = construct_definition_type | variable_declaration_line | scope_directive_line`
 024. `from_keyword_token = From`
 025. `function_definition_form = function_definition_header_line { variable_declaration_line } function_definition_body`
-026. `general_file_level_construct = type_definition_construct | variable_declaration_line | scope_directive_line`
 027. `identifier_or_type_keyword_segment = { < identifier_token | type_unit > comma_token } < identifier_token | type_unit >`
 028. `identifier_segment_bracket_group = left_bracket_token identifier_segment right_bracket_token`
 029. `identifier_token = Identifier`
@@ -83,7 +88,6 @@
 057. `term = factor { < times_token | modulo_token | divide_token > factor }`
 058. `times_token = Times`
 059. `to_keyword_token = To`
-060. `top_file_level_construct = general_file_level_construct | scope_declaration_line`
 061. `true_token = True`
 062. `type_definition_construct = type_definition_form | type_definition_line`
 063. `type_definition_form = record_definition_form | function_definition_form`
@@ -93,8 +97,6 @@
 052. `type_or_identifier_unit = Integer | String | Real | Character | Boolean`
 066. `unknown_type_segment = [ refers_to_keyword_token ] identifier_token { identifier_or_type_keyword_segment }`
 067. `variable_declaration_line = mutable_variable_declaration_line | constant_variable_declaration_line`
-068. `variable_usage = variable_usage_base { dot_token variable_usage_base }`
-069. `variable_usage_base = identifier_token { left_bracket_token expression right_bracket_token }`
 070. `variables_keyword_token = Variables`
 
 # Examples
